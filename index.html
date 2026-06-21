@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Check-YO-Resume</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell" id="top">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Check-YO-Resume">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="img">
+              <path d="M14 6h14l8 8v28H14z" class="mark-page"></path>
+              <path d="M28 6v9h8" class="mark-fold"></path>
+              <circle cx="24" cy="27" r="7" class="mark-lens"></circle>
+              <path d="m29 32 6 6" class="mark-handle"></path>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>Check-YO-Resume</strong>
+            <small>AI-powered resume analyzer</small>
+          </span>
+        </a>
+        <div class="top-actions">
+          <span class="status-pill" id="analysisStatus">Local analysis</span>
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+            <span aria-hidden="true">◐</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="input-pane" aria-label="Resume inputs">
+          <div class="pane-heading">
+            <div>
+              <p class="eyebrow">Target role</p>
+              <h1>Resume analyzer</h1>
+            </div>
+          </div>
+
+          <div class="role-control" role="group" aria-label="Target role">
+            <button class="role-chip is-active" type="button" data-role="software" aria-pressed="true">Software</button>
+            <button class="role-chip" type="button" data-role="data" aria-pressed="false">Data</button>
+            <button class="role-chip" type="button" data-role="product" aria-pressed="false">Product</button>
+            <button class="role-chip" type="button" data-role="marketing" aria-pressed="false">Marketing</button>
+            <button class="role-chip" type="button" data-role="design" aria-pressed="false">Design</button>
+            <button class="role-chip" type="button" data-role="uiux" aria-pressed="false">UI/UX</button>
+            <button class="role-chip" type="button" data-role="cloud" aria-pressed="false">Cloud</button>
+            <button class="role-chip" type="button" data-role="aiml" aria-pressed="false">AI/ML</button>
+            <button class="role-chip" type="button" data-role="cybersecurity" aria-pressed="false">Cybersecurity</button>
+          </div>
+
+          <div class="field-group">
+            <div class="field-topline">
+              <label for="resumeInput">Resume</label>
+              <div class="file-actions">
+                <input id="resumeFile" type="file" accept=".txt,.md,.pdf,text/plain,application/pdf">
+                <button class="secondary-button" type="button" id="uploadButton">
+                  <span aria-hidden="true">↥</span>
+                  Upload
+                </button>
+              </div>
+            </div>
+            <textarea id="resumeInput" spellcheck="true" placeholder="Paste resume text"></textarea>
+            <p class="file-name" id="fileName">No file selected</p>
+          </div>
+
+          <div class="field-group">
+            <label for="jobInput">Job description</label>
+            <textarea id="jobInput" spellcheck="true" placeholder="Paste target job description"></textarea>
+          </div>
+
+          <div class="action-row">
+            <button class="primary-button" type="button" id="analyzeButton">Analyze resume</button>
+            <button class="secondary-button" type="button" id="sampleButton">Sample</button>
+            <button class="ghost-button" type="button" id="clearButton">Clear</button>
+          </div>
+        </section>
+
+        <section class="results-pane" aria-label="Analysis results" aria-live="polite">
+          <div class="empty-state" id="emptyState">
+            <div class="scan-visual" aria-hidden="true">
+              <div class="scan-sheet">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <div class="scan-line"></div>
+            </div>
+            <h2>Ready for analysis</h2>
+            <p>Score, keyword match, ATS checks, and rewrite prompts appear here.</p>
+          </div>
+
+          <div class="results" id="results" hidden>
+            <div class="score-band">
+              <div class="score-ring" id="scoreRing" style="--score: 0">
+                <span id="overallScore">0</span>
+                <small>/100</small>
+              </div>
+              <div class="score-copy">
+                <p class="eyebrow" id="selectedRole">Software engineer</p>
+                <h2 id="scoreTitle">Analysis ready</h2>
+                <p id="scoreSummary"></p>
+              </div>
+            </div>
+
+            <div class="metric-grid">
+              <article class="metric-card">
+                <span>Keyword match</span>
+                <strong id="keywordScore">0%</strong>
+              </article>
+              <article class="metric-card">
+                <span>Impact proof</span>
+                <strong id="impactScore">0%</strong>
+              </article>
+              <article class="metric-card">
+                <span>ATS structure</span>
+                <strong id="structureScore">0%</strong>
+              </article>
+              <article class="metric-card">
+                <span>Clarity</span>
+                <strong id="clarityScore">0%</strong>
+              </article>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Analysis sections">
+              <button class="tab-button is-active" type="button" role="tab" aria-selected="true" aria-controls="overviewPanel" data-tab="overview">Overview</button>
+              <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="skillsPanel" data-tab="skills">Skills</button>
+              <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="atsPanel" data-tab="ats">ATS</button>
+              <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="rewritePanel" data-tab="rewrite">Rewrite</button>
+            </div>
+
+            <div class="tab-panel" id="overviewPanel" role="tabpanel">
+              <div class="content-split">
+                <section class="content-block">
+                  <h3>Strengths</h3>
+                  <ul class="insight-list" id="strengthList"></ul>
+                </section>
+                <section class="content-block">
+                  <h3>Next actions</h3>
+                  <ul class="insight-list" id="actionList"></ul>
+                </section>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="skillsPanel" role="tabpanel" hidden>
+              <section class="content-block">
+                <div class="section-title-row">
+                  <h3>Matched keywords</h3>
+                  <span id="matchedCount">0</span>
+                </div>
+                <div class="pill-cloud" id="matchedKeywords"></div>
+              </section>
+              <section class="content-block">
+                <div class="section-title-row">
+                  <h3>Missing keywords</h3>
+                  <span id="missingCount">0</span>
+                </div>
+                <div class="pill-cloud" id="missingKeywords"></div>
+              </section>
+            </div>
+
+            <div class="tab-panel" id="atsPanel" role="tabpanel" hidden>
+              <div class="check-list" id="atsChecks"></div>
+            </div>
+
+            <div class="tab-panel" id="rewritePanel" role="tabpanel" hidden>
+              <section class="content-block">
+                <h3>Summary prompts</h3>
+                <ol class="numbered-list" id="summaryPrompts"></ol>
+              </section>
+              <section class="content-block">
+                <h3>Bullet upgrades</h3>
+                <ol class="numbered-list" id="bulletPrompts"></ol>
+              </section>
+              <button class="secondary-button export-button" type="button" id="exportButton">Export report</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
